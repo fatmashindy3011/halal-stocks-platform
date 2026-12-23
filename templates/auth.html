@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}دخول / إنشاء حساب — أسهم حلال{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-showcase">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 14px;">حساب تجريبي مجاني</div>
+      <h2>ابدأ رحلة الاستثمار الحلال بوعي وثقة</h2>
+      <p>افحص الأسهم العالمية والعربية وفق الضوابط الشرعية، وتدرّب على التداول الفوري برصيد افتراضي 10,000$.</p>
+
+      <ul class="auth-features">
+        <li>
+          <span class="auth-check">✓</span>
+          تحليل آلي للنشاط ونسب الديون والسيولة والفوائد
+        </li>
+        <li>
+          <span class="auth-check">✓</span>
+          تداول فوري (Spot) فقط — يمنع الهامش والبيع المكشوف
+        </li>
+        <li>
+          <span class="auth-check">✓</span>
+          قاعدة بيانات تضم {{ directory_stats.total }} شركة عالمية وعربية
+        </li>
+        <li>
+          <span class="auth-check">✓</span>
+          محفظة متكاملة وسجل عمليات محفوظ بقاعدة البيانات
+        </li>
+      </ul>
+    </div>
+
+    <p style="font-size: 0.78rem; color: rgba(236,253,245,0.68);">
+      كل حساب جديد يحصل فورًا على رصيد تجريبي بقيمة 10,000$ للتعلم والتطبيق العملي.
+    </p>
+  </aside>
+
+  <section class="auth-form-area">
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-tab="login">تسجيل الدخول</button>
+      <button type="button" class="auth-tab" data-auth-tab="register">إنشاء حساب جديد</button>
+    </div>
+
+    <div id="auth-login" class="auth-panel active">
+      <h3 style="margin-bottom: 6px; font-size: 1.25rem;">مرحبًا بعودتك</h3>
+      <p class="muted" style="margin-bottom: 20px;">أدخل بيانات حسابك للوصول إلى محفظتك ومتابعة التداول.</p>
+      <form method="post" action="{{ url_for('login') }}">
+        <div class="field">
+          <label for="loginUser">اسم المستخدم</label>
+          <input id="loginUser" name="username" type="text" placeholder="أدخل اسم المستخدم" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="loginPass">كلمة السر</label>
+          <input id="loginPass" name="password" type="password" placeholder="أدخل كلمة السر" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px; padding: 12px;">
+          تسجيل الدخول
+        </button>
+      </form>
+    </div>
+
+    <div id="auth-register" class="auth-panel">
+      <h3 style="margin-bottom: 6px; font-size: 1.25rem;">افتح حسابك التجريبي</h3>
+      <p class="muted" style="margin-bottom: 20px;">يبدأ كل حساب جديد برصيد تجريبي <strong>10,000$</strong> فور التسجيل.</p>
+      <form method="post" action="{{ url_for('register') }}">
+        <div class="field">
+          <label for="regUser">اسم المستخدم</label>
+          <input id="regUser" name="username" type="text" minlength="3" placeholder="3 أحرف على الأقل" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="regPass">كلمة السر</label>
+          <input id="regPass" name="password" type="password" minlength="6" placeholder="6 أحرف على الأقل" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 6px; padding: 12px;">
+          إنشاء الحساب الآن
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}محفظتي — أسهم حلال{% endblock %}
+
+{% block content %}
+<div class="section-header" style="margin-bottom: 18px;">
+  <div>
+    <h1 class="section-title" style="font-size: 1.5rem;">محفظة الاستثمار الفوري</h1>
+    <p class="muted">مرحبًا {{ user.username }} — تابع أصولك المتوافقة شرعيًا وسجل عملياتك أولاً بأول.</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="{{ url_for('companies_page') }}" class="btn btn-outline btn-sm">استكشف الشركات</a>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">فحص سهم جديد</a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<section class="kpi-grid">
+  <div class="kpi-card highlight">
+    <div class="kpi-label">الرصيد النقدي المتاح</div>
+    <div class="kpi-value">{{ "{:,.2f}".format(user.balance) }}$</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">عدد الأصول بالمحفظة</div>
+    <div class="kpi-value">{{ positions|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">إجمالي العمليات المنفذة</div>
+    <div class="kpi-value">{{ transactions|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">إجمالي حجم التداول</div>
+    <div class="kpi-value">{{ "{:,.2f}".format(total_trades_volume) }}$</div>
+  </div>
+</section>
+
+<!-- Positions -->
+<section class="card">
+  <div class="section-header">
+    <h3 class="section-title">أسهمي الحالية</h3>
+    <span class="muted">تداول فوري (Spot) بدون هامش</span>
+  </div>
+  {% if positions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>الشركة</th>
+          <th>النوع</th>
+          <th>الكمية المملوكة</th>
+          <th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in positions %}
+        <tr>
+          <td><span class="ticker-code">{{ p.asset_symbol }}</span></td>
+          <td>
+            {% if p.company %}
+              <strong>{{ p.company.name_ar }}</strong>
+              <span class="muted" style="display:block; font-size:0.78rem;">{{ p.company.sector_ar }} · {{ p.company.market }}</span>
+            {% else %}
+              <span class="muted">{{ p.asset_symbol }}</span>
+            {% endif %}
+          </td>
+          <td><span class="meta-pill">{{ p.asset_type }}</span></td>
+          <td class="num"><strong>{{ "%g"|format(p.quantity) }}</strong></td>
+          <td>
+            <a href="{{ url_for('index', symbol=p.asset_symbol) }}" class="btn btn-outline btn-sm">تحليل / بيع</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h4>محفظتك فارغة حاليًا</h4>
+    <p class="muted" style="margin-bottom: 14px;">ابدأ بفحص سهم متوافق شرعيًا من دليل الشركات لتنفيذ أول عملية شراء فوري.</p>
+    <a href="{{ url_for('companies_page') }}" class="btn btn-primary btn-sm">تصفّح الشركات المتوافقة</a>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Transactions -->
+<section class="card">
+  <div class="section-header">
+    <h3 class="section-title">سجل آخر العمليات</h3>
+    <span class="muted">آخر 50 عملية</span>
+  </div>
+  {% if transactions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ والوقت</th>
+          <th>العملية</th>
+          <th>الرمز</th>
+          <th>الكمية</th>
+          <th>سعر التنفيذ</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td class="num muted">{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <span class="side-badge {{ 'buy' if t.type == 'BUY' else 'sell' }}">
+              {{ 'شراء · BUY' if t.type == 'BUY' else 'بيع · SELL' }}
+            </span>
+          </td>
+          <td><a href="{{ url_for('index', symbol=t.symbol) }}" class="ticker-code">{{ t.symbol }}</a></td>
+          <td class="num">{{ "%g"|format(t.quantity) }}</td>
+          <td class="num">{{ "{:,.2f}".format(t.price) }}$</td>
+          <td class="num"><strong>{{ "{:,.2f}".format(t.quantity * t.price) }}$</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h4>لا توجد عمليات مسجلة بعد</h4>
+    <p class="muted">ستظهر هنا جميع عمليات الشراء والبيع الفوري فور تنفيذها.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

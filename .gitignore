@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Environment & local databases
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local study & scratch files (not part of the Halal Platform app)
+*.pdf
+*.java
+*.class

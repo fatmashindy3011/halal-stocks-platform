@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ================= Hero Banner ================= -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      فلترة شرعية فورية وفق معايير AAOIFI · تداول فوري Spot بدون هامش
+    </div>
+
+    <h1>استثمر بثقة في أسهم <span class="gold-accent">متوافقة شرعيًا</span></h1>
+    <p class="hero-lead">
+      افحص أي سهم عالمي أو عربي لحظيًا عبر تحليل القوائم المالية والنشاط الأساسي، وتصفّح قاعدة بيانات تضم {{ directory_stats.total }} شركة في {{ directory_stats.markets }} أسواق.
+    </p>
+
+    <div class="search-wrap">
+      <form method="get" action="{{ url_for('index') }}" class="search-form" autocomplete="off">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="symbolSearch" name="symbol" value="{{ symbol }}" placeholder="ابحث بالرمز أو الاسم (مثال: AAPL، أرامكو، 2222.SR، NVDA، JPM)..." maxlength="20" autofocus>
+        <button type="submit" class="btn-gold">افحص السهم</button>
+      </form>
+      <div id="autocompleteBox" class="autocomplete-list" role="listbox" aria-label="اقتراحات الشركات"></div>
+    </div>
+
+    <div class="quick-chips">
+      <span class="quick-label">أشهر الفحوصات:</span>
+      <a class="chip" href="{{ url_for('index', symbol='AAPL') }}"><span class="chip-dot halal"></span>AAPL أبل</a>
+      <a class="chip" href="{{ url_for('index', symbol='NVDA') }}"><span class="chip-dot halal"></span>NVDA إنفيديا</a>
+      <a class="chip" href="{{ url_for('index', symbol='MSFT') }}"><span class="chip-dot halal"></span>MSFT مايكروسوفت</a>
+      <a class="chip" href="{{ url_for('index', symbol='2222.SR') }}"><span class="chip-dot halal"></span>2222.SR أرامكو</a>
+      <a class="chip" href="{{ url_for('index', symbol='ETEL.CA') }}"><span class="chip-dot halal"></span>ETEL.CA المصرية للاتصالات</a>
+      <a class="chip" href="{{ url_for('index', symbol='JPM') }}"><span class="chip-dot haram"></span>JPM جي بي مورجان</a>
+      <a class="chip" href="{{ url_for('index', symbol='BTC-USD') }}"><span class="chip-dot doubtful"></span>BTC-USD بيتكوين</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">{{ directory_stats.total }}</div>
+        <div class="hero-stat-lbl">شركة وأصل بقاعدة البيانات</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">{{ directory_stats.halal }}</div>
+        <div class="hero-stat-lbl">مرشّحة للتوافق الشرعي</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">{{ directory_stats.markets }}</div>
+        <div class="hero-stat-lbl">أسواق عالمية وعربية</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">0%</div>
+        <div class="hero-stat-lbl">هامش أو بيع مكشوف</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Live Shariah Screening Result ================= -->
+{% if asset %}
+<section class="card asset-card status-{{ status }}">
+  <div class="asset-header">
+    <div class="asset-identity">
+      <div class="asset-title-row">
+        <h2>{{ company_profile.name_ar if company_profile else asset.name }}</h2>
+        <span class="ticker-code">{{ asset.symbol }}</span>
+        <span class="verdict-badge {{ status }}">
+          {% if status == 'halal' %}✓ متوافق شرعيًا
+          {% elif status == 'haram' %}✕ غير متوافق شرعيًا
+          {% else %}! مشكوك فيه / يحتاج مراجعة{% endif %}
+        </span>
+      </div>
+      <p class="muted">{{ asset.name }}</p>
+      <div class="meta-pills">
+        <span class="meta-pill">{{ 'سهم شركة' if asset.asset_type == 'Stock' else 'عملة رقمية' }}</span>
+        {% if company_profile and company_profile.market %}
+          <span class="meta-pill">{{ company_profile.market }} · {{ company_profile.country }}</span>
+        {% endif %}
+        {% if company_profile and company_profile.sector_ar %}
+          <span class="meta-pill">{{ company_profile.sector_ar }}</span>
+        {% elif asset.sector %}
+          <span class="meta-pill">{{ asset.sector }}</span>
+        {% endif %}
+        {% if asset.industry %}
+          <span class="meta-pill">{{ asset.industry }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="asset-price-box">
+      <div class="price-main">
+        {{ "{:,.2f}".format(asset.price) }}<span class="price-currency">{{ asset.currency }}</span>
+      </div>
+      <div id="priceChangePill" class="price-change-pill">جارٍ تحميل تغير 5 أيام...</div>
+    </div>
+  </div>
+
+  {% if company_profile and company_profile.description_ar %}
+  <p class="muted" style="margin-bottom: 16px;">{{ company_profile.description_ar }}</p>
+  {% endif %}
+
+  <div class="verdict-banner {{ status }}">
+    <div>
+      <strong>
+        {% if status == 'halal' %}
+          نتيجة الفحص الفوري: السهم اجتاز جميع ضوابط الفلترة الشرعية الأربعة.
+        {% elif status == 'haram' %}
+          نتيجة الفحص الفوري: السهم لا يتوافق مع ضوابط الفلترة الشرعية، والشراء مغلق تلقائيًا.
+        {% else %}
+          نتيجة الفحص الفوري: حالة الأصل مشكوك فيها أو غير محسومة بالبيانات الحالية.
+        {% endif %}
+      </strong>
+      {% if reasons %}
+      <ul class="reasons-list">
+        {% for r in reasons %}
+        <li><span>•</span> {{ r }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 4 Shariah Screening Criteria Gauges -->
+  {% if metrics %}
+  <div class="section-header" style="margin-bottom: 12px;">
+    <h3 class="section-title" style="font-size: 1.05rem;">تفصيل معايير الفلترة الشرعية</h3>
+    <span class="muted">البيانات المالية مُحدثة مباشرة من Yahoo Finance</span>
+  </div>
+  <div class="metrics-grid">
+    {% for m in metrics %}
+    <div class="metric-card {{ m.status }}">
+      <div class="metric-top">
+        <div>
+          <div class="metric-title">{{ m.label }}</div>
+          <div class="metric-sub">{{ m.subtitle }}</div>
+        </div>
+        <span class="metric-status-dot {{ m.status }}">
+          {% if m.status == 'pass' %}اجتاز
+          {% elif m.status == 'fail' %}تجاوز الحد
+          {% else %}غير متوفر{% endif %}
+        </span>
+      </div>
+
+      {% if m.limit is not none %}
+        {% set max_scale = 0.50 if m.limit == 0.33 else 0.10 %}
+        {% set fill_pct = ((m.value / max_scale) * 100) if m.value is not none else 0 %}
+        {% set capped_fill = 100 if fill_pct > 100 else (0 if fill_pct < 0 else fill_pct) %}
+        {% set threshold_pct = (m.limit / max_scale) * 100 %}
+        <div class="metric-bar-wrap" title="العلامة الذهبية تمثل الحد الشرعي الأقصى ({{ '%.0f'|format(m.limit * 100) }}%)">
+          <div class="metric-bar-fill {{ m.status }}" style="width: {{ '%.1f'|format(capped_fill) }}%;"></div>
+          <div class="metric-threshold" style="inset-inline-start: {{ '%.1f'|format(threshold_pct) }}%;"></div>
+        </div>
+      {% endif %}
+
+      <div class="metric-detail">{{ m.detail }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- ================= Chart + Spot Trade Workspace ================= -->
+<div class="workspace-grid">
+  <section class="card">
+    <div class="section-header">
+      <h3 class="section-title">حركة السعر (آخر 5 أيام)</h3>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="live-indicator">
+          <span class="pulse-dot"></span>
+          آخر تحديث: <span id="stamp">الآن</span>
+        </span>
+        <button type="button" id="refreshChartBtn" class="btn btn-outline btn-sm">تحديث</button>
+      </div>
+    </div>
+
+    <div class="chart-stats-bar">
+      <div class="chart-stat">
+        <span class="chart-stat-k">الافتتاح (5 أيام)</span>
+        <span class="chart-stat-v" id="statOpen">--</span>
+      </div>
+      <div class="chart-stat">
+        <span class="chart-stat-k">أعلى سعر</span>
+        <span class="chart-stat-v" id="statHigh">--</span>
+      </div>
+      <div class="chart-stat">
+        <span class="chart-stat-k">أدنى سعر</span>
+        <span class="chart-stat-v" id="statLow">--</span>
+      </div>
+    </div>
+
+    <img id="chart"
+         alt="شارت السعر لـ {{ asset.symbol }}"
+         data-symbol="{{ asset.symbol }}"
+         data-base-src="{{ url_for('chart', symbol=asset.symbol, status=status) }}"
+         src="{{ url_for('chart', symbol=asset.symbol, status=status) }}">
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h3 class="section-title">تذكرة التداول الفوري (Spot)</h3>
+    </div>
+
+    {% if user %}
+      <div class="trade-summary-row">
+        <span class="muted">الرصيد المتاح</span>
+        <strong class="mono">{{ "{:,.2f}".format(user.balance) }}$</strong>
+      </div>
+      <div class="trade-summary-row">
+        <span class="muted">الكمية المملوكة من {{ asset.symbol }}</span>
+        <strong class="mono">{{ "%g"|format(owned) }}</strong>
+      </div>
+
+      <div class="trade-tabs">
+        <button type="button" class="trade-tab {{ 'active-buy' if status == 'halal' else '' }}" data-trade-tab="buy">شراء (Buy)</button>
+        <button type="button" class="trade-tab {{ 'active-sell' if status != 'halal' else '' }}" data-trade-tab="sell">بيع (Sell)</button>
+      </div>
+
+      <!-- Buy Panel -->
+      <div id="panel-buy" class="trade-panel {{ 'active' if status == 'halal' else '' }}">
+        {% if status == 'halal' %}
+        <form method="post" action="{{ url_for('buy') }}">
+          <input type="hidden" name="symbol" value="{{ asset.symbol }}">
+          <div class="field">
+            <label for="buyQty">الكمية المطلوب شراؤها</label>
+            <input id="buyQty" name="quantity" type="number" step="any" min="0.0001" placeholder="مثال: 2"
+                   data-qty-input data-price="{{ asset.price }}" data-total-out="buyTotalEst" required>
+          </div>
+          <div class="qty-presets">
+            <button type="button" class="qty-preset" data-preset-target="buyQty" data-preset-value="1">1</button>
+            <button type="button" class="qty-preset" data-preset-target="buyQty" data-preset-value="5">5</button>
+            <button type="button" class="qty-preset" data-preset-target="buyQty" data-preset-value="10">10</button>
+            {% if asset.price > 0 %}
+            <button type="button" class="qty-preset" data-preset-target="buyQty" data-preset-value="{{ '%.2f'|format((user.balance * 0.25) / asset.price) }}">25%</button>
+            {% endif %}
+          </div>
+          <div class="trade-summary-row">
+            <span class="muted">التكلفة التقديرية</span>
+            <strong class="mono" id="buyTotalEst">0.00$</strong>
+          </div>
+          <button type="submit" class="btn-buy">تأكيد الشراء الفوري</button>
+        </form>
+        {% else %}
+        <div class="empty-state" style="padding: 20px 10px;">
+          <h4>الشراء غير متاح لهذا الأصل</h4>
+          <p class="muted">المنصة تسمح بشراء الأسهم المتوافقة شرعيًا فقط حفاظًا على ضوابط الاستثمار الحلال.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sell Panel -->
+      <div id="panel-sell" class="trade-panel {{ 'active' if status != 'halal' else '' }}">
+        <form method="post" action="{{ url_for('sell') }}">
+          <input type="hidden" name="symbol" value="{{ asset.symbol }}">
+          <div class="field">
+            <label for="sellQty">الكمية المطلوب بيعها</label>
+            <input id="sellQty" name="quantity" type="number" step="any" min="0.0001" placeholder="مثال: 1"
+                   data-qty-input data-price="{{ asset.price }}" data-total-out="sellTotalEst" required>
+          </div>
+          {% if owned > 0 %}
+          <div class="qty-presets">
+            <button type="button" class="qty-preset" data-preset-target="sellQty" data-preset-value="{{ '%g'|format(owned * 0.25) }}">25%</button>
+            <button type="button" class="qty-preset" data-preset-target="sellQty" data-preset-value="{{ '%g'|format(owned * 0.5) }}">50%</button>
+            <button type="button" class="qty-preset" data-preset-target="sellQty" data-preset-value="{{ '%g'|format(owned) }}">الكل</button>
+          </div>
+          {% endif %}
+          <div class="trade-summary-row">
+            <span class="muted">قيمة البيع التقديرية</span>
+            <strong class="mono" id="sellTotalEst">0.00$</strong>
+          </div>
+          <button type="submit" class="btn-sell">تأكيد البيع</button>
+        </form>
+      </div>
+
+      <div class="spot-note">
+        <strong>ضوابط التداول الشرعي:</strong> شراء فوري من الرصيد المتاح فقط (بدون قروض أو رافعة مالية)، والبيع متاح فقط لما تملكه فعليًا (مع إتاحة التخارج لو تغيّر حكم السهم).
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h4>ابدأ التداول التجريبي برصيد 10,000$</h4>
+        <p class="muted" style="margin-bottom: 16px;">سجّل دخولك أو أنشئ حسابًا مجانيًا لتجربة الشراء والبيع الفوري وبناء محفظتك الحلال.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary">تسجيل الدخول / حساب جديد</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+
+<!-- ================= Featured Companies Directory Preview ================= -->
+<section class="card" style="margin-top: 8px;">
+  <div class="section-header">
+    <div>
+      <h3 class="section-title">استكشف قاعدة بيانات الشركات</h3>
+      <p class="muted">اختر أي شركة لفحص قوائمها المالية مباشرةً والتحقق من توافقها الشرعي.</p>
+    </div>
+    <a href="{{ url_for('companies_page') }}" class="btn btn-outline btn-sm">عرض كل الشركات ({{ directory_stats.total }}) ←</a>
+  </div>
+
+  <div class="status-pills">
+    <button type="button" class="status-pill-btn active" data-featured-filter="all">الكل</button>
+    <button type="button" class="status-pill-btn" data-featured-filter="halal">متوافق شرعيًا</button>
+    <button type="button" class="status-pill-btn" data-featured-filter="doubtful">مشكوك فيه</button>
+    <button type="button" class="status-pill-btn" data-featured-filter="haram">غير متوافق</button>
+  </div>
+
+  <div class="companies-grid">
+    {% for c in featured_companies %}
+    <article class="company-card" data-featured-card data-status="{{ c.expected_status }}">
+      <div class="company-card-top">
+        <div class="company-names">
+          <h4>{{ c.name_ar }}</h4>
+          <span>{{ c.name }}</span>
+        </div>
+        <span class="ticker-code">{{ c.symbol }}</span>
+      </div>
+      <div class="meta-pills">
+        <span class="meta-pill">{{ c.sector_ar }}</span>
+        <span class="meta-pill">{{ c.market }}</span>
+      </div>
+      <p class="company-desc">{{ c.description_ar }}</p>
+      <div class="company-card-footer">
+        <span class="verdict-badge sm {{ c.expected_status }}">
+          {% if c.expected_status == 'halal' %}متوافق
+          {% elif c.expected_status == 'haram' %}غير متوافق
+          {% else %}مشكوك فيه{% endif %}
+        </span>
+        <a href="{{ url_for('index', symbol=c.symbol) }}" class="btn btn-primary btn-sm">فحص لايف</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ================= Shariah Screening Pillars ================= -->
+<section style="margin-top: 28px;">
+  <div class="section-header">
+    <h3 class="section-title">كيف نتحقق من شرعية السهم؟</h3>
+    <span class="muted">منهجية واضحة من 4 ضوابط أساسية</span>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar-card">
+      <div class="pillar-icon">01</div>
+      <h4>نقاء النشاط الأساسي</h4>
+      <p>استبعاد فوري للشركات التي تعمل في البنوك التقليدية، التأمين الربوي، الكحوليات، التبغ، القمار، والأسلحة.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">≤33%</div>
+      <h4>حد الديون الربوية</h4>
+      <p>ألا تتجاوز إجمالي الديون بفائدة نسبة 33% من إجمالي أصول الشركة في أحدث قائمة مركز مالي.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">≤33%</div>
+      <h4>حد السيولة والأوراق</h4>
+      <p>ألا يتجاوز النقد والاستثمارات قصيرة الأجل نسبة 33% من إجمالي الأصول لضمان غلبة الأصول الحقيقية.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">≤5%</div>
+      <h4>الإيرادات المحرمة</h4>
+      <p>ألا تتجاوز إيرادات الفوائد والدخل غير المتوافق 5% من إجمالي الإيرادات السنوية للشركة.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}أسهم حلال — منصة الفلترة الشرعية والتداول الفوري{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <!-- Islamic 8-point geometric star fused with an ascending ethical growth mark -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 7.2L20.5 6.5L17.8 11.5L22 15.5L16.3 16.5L15 22L12 17.5L9 22L7.7 16.5L2 15.5L6.2 11.5L3.5 6.5L9.2 7.2L12 2Z" stroke="#f4d984" stroke-width="1.5" fill="rgba(244,217,132,0.16)"/>
+            <path d="M8.5 13.5L11 11L13 12.8L16 9.2" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">أسهم <span>حلال</span></span>
+          <span class="brand-sub">فلترة شرعية · تداول فوري</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a class="nav-link {{ 'active' if request.endpoint == 'index' else '' }}" href="{{ url_for('index') }}">
+          الفحص الشرعي
+        </a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'companies_page' else '' }}" href="{{ url_for('companies_page') }}">
+          دليل الشركات
+          <span class="nav-count">{{ directory_stats.total }}</span>
+        </a>
+        {% if user %}
+        <a class="nav-link {{ 'active' if request.endpoint == 'portfolio' else '' }}" href="{{ url_for('portfolio') }}">
+          محفظتي
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        {% if user %}
+          <a href="{{ url_for('portfolio') }}" class="balance-pill" title="الرصيد المتاح للتداول الفوري">
+            <span class="balance-lbl">الرصيد</span>
+            <span class="balance-val">{{ "{:,.2f}".format(user.balance) }}$</span>
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">خروج</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">دخول / حساب جديد</a>
+        {% endif %}
+        <button type="button" id="themeToggle" class="theme-btn" title="تبديل الوضع الفاتح/الداكن" aria-label="تبديل المظهر"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" aria-label="إغلاق">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p class="footer-note">
+        <strong>أسهم حلال</strong> — منصة تعليمية وتجريبية للفلترة الشرعية وفق معايير AAOIFI الشائعة (النشاط الأساسي، الديون ≤ 33%، السيولة ≤ 33%، الإيرادات المحرمة ≤ 5%) والتداول الفوري (Spot) بدون هامش أو بيع مكشوف. ليست فتوى شرعية ولا نصيحة استثمارية؛ يُنصح بمراجعة جهة شرعية معتمدة قبل اتخاذ القرار.
+      </p>
+      <span class="db-badge" title="حالة اتصال قاعدة البيانات">
+        <span class="pulse-dot"></span>
+        قاعدة البيانات: {{ 'MySQL' if db_backend == 'mysql' else ('SQLite محلي' if db_backend == 'sqlite' else db_backend) }} · {{ directory_stats.total }} شركة
+      </span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

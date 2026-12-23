@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}دليل الشركات — أسهم حلال{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding: 34px 28px 30px; margin-bottom: 24px;">
+  <div class="hero-content" style="max-width: 860px;">
+    <div class="hero-eyebrow">قاعدة بيانات شاملة للأسواق العالمية والعربية</div>
+    <h1 style="font-size: clamp(1.6rem, 3.2vw, 2.2rem);">دليل الشركات و<span class="gold-accent">الفلترة السريعة</span></h1>
+    <p class="hero-lead" style="margin-bottom: 18px;">
+      تصفّح {{ stats.total }} شركة وأصل عبر {{ stats.markets }} أسواق (NASDAQ، NYSE، تداول السعودية، البورصة المصرية، والعملات الرقمية) وافحص أي سهم بالبيانات المالية الحية بضغطة واحدة.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">{{ stats.total }}</div>
+        <div class="hero-stat-lbl">إجمالي الشركات</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" style="color: #6ee7b7;">{{ stats.halal }}</div>
+        <div class="hero-stat-lbl">متوافقة شرعيًا</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" style="color: #fcd34d;">{{ stats.doubtful }}</div>
+        <div class="hero-stat-lbl">مشكوك فيها / مراجعة</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" style="color: #fda4af;">{{ stats.haram }}</div>
+        <div class="hero-stat-lbl">غير متوافقة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <form method="get" action="{{ url_for('companies_page') }}">
+    <div class="filter-bar">
+      <input type="search" name="q" value="{{ q }}" placeholder="ابحث باسم الشركة (عربي أو إنجليزي) أو الرمز (مثل: أرامكو، AAPL)...">
+      <select name="sector" onchange="this.form.submit()">
+        <option value="">كل القطاعات</option>
+        {% for sec in sectors %}
+          <option value="{{ sec }}" {{ 'selected' if sector == sec else '' }}>{{ sec }}</option>
+        {% endfor %}
+      </select>
+      <select name="market" onchange="this.form.submit()">
+        <option value="">كل الأسواق</option>
+        {% for mk in markets %}
+          <option value="{{ mk }}" {{ 'selected' if market == mk else '' }}>{{ mk }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">تصفية</button>
+    </div>
+
+    <div class="status-pills">
+      <a class="status-pill-btn {{ 'active' if not status_filter else '' }}"
+         href="{{ url_for('companies_page', q=q, sector=sector, market=market) }}">الكل</a>
+      <a class="status-pill-btn {{ 'active' if status_filter == 'halal' else '' }}"
+         href="{{ url_for('companies_page', q=q, sector=sector, market=market, status='halal') }}">✓ متوافق شرعيًا</a>
+      <a class="status-pill-btn {{ 'active' if status_filter == 'doubtful' else '' }}"
+         href="{{ url_for('companies_page', q=q, sector=sector, market=market, status='doubtful') }}">! مشكوك فيه</a>
+      <a class="status-pill-btn {{ 'active' if status_filter == 'haram' else '' }}"
+         href="{{ url_for('companies_page', q=q, sector=sector, market=market, status='haram') }}">✕ غير متوافق</a>
+      {% if q or sector or market or status_filter %}
+        <a class="status-pill-btn" href="{{ url_for('companies_page') }}">إعادة ضبط الفلاتر</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="section-header" style="margin-bottom: 14px;">
+    <span class="muted">عرض <strong>{{ companies|length }}</strong> نتيجة من قاعدة البيانات</span>
+    <span class="muted" style="font-size: 0.78rem;">ملاحظة: التصنيف المعروض إرشادي أولي، والضغط على "فحص لايف" يجلب أحدث قوائم Yahoo Finance.</span>
+  </div>
+
+  {% if companies %}
+  <div class="companies-grid">
+    {% for c in companies %}
+    <article class="company-card">
+      <div class="company-card-top">
+        <div class="company-names">
+          <h4>{{ c.name_ar }}</h4>
+          <span>{{ c.name }}</span>
+        </div>
+        <span class="ticker-code">{{ c.symbol }}</span>
+      </div>
+      <div class="meta-pills">
+        <span class="meta-pill">{{ c.sector_ar }}</span>
+        <span class="meta-pill">{{ c.market }}</span>
+        {% if c.country %}<span class="meta-pill">{{ c.country }}</span>{% endif %}
+      </div>
+      <p class="company-desc">{{ c.description_ar }}</p>
+      <div class="company-card-footer">
+        <span class="verdict-badge sm {{ c.expected_status }}">
+          {% if c.expected_status == 'halal' %}✓ متوافق شرعيًا
+          {% elif c.expected_status == 'haram' %}✕ غير متوافق
+          {% else %}! مشكوك فيه{% endif %}
+        </span>
+        <a href="{{ url_for('index', symbol=c.symbol) }}" class="btn btn-primary btn-sm">فحص لايف ↗</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h4>لا توجد شركات مطابقة للبحث</h4>
+    <p class="muted" style="margin-bottom: 14px;">يمكنك تجربة كلمة بحث أخرى أو فحص أي رمز سهم عالمي مباشرة من الصفحة الرئيسية.</p>
+    <a href="{{ url_for('companies_page') }}" class="btn btn-outline btn-sm">عرض جميع الشركات</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

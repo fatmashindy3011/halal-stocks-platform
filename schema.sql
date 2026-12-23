@@ -1,0 +1,47 @@
+CREATE DATABASE IF NOT EXISTS halal_trading
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE halal_trading;
+
+CREATE TABLE IF NOT EXISTS Users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    balance DECIMAL(15, 2) DEFAULT 10000.00,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS Portfolio (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    asset_symbol VARCHAR(20) NOT NULL,
+    asset_type VARCHAR(20) NOT NULL,
+    quantity DECIMAL(15, 6) NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    type VARCHAR(10) NOT NULL,
+    quantity FLOAT NOT NULL,
+    price FLOAT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Companies (
+    symbol VARCHAR(20) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    name_ar VARCHAR(120) NOT NULL,
+    asset_type VARCHAR(20) NOT NULL DEFAULT 'Stock',
+    sector VARCHAR(80) DEFAULT '',
+    sector_ar VARCHAR(80) DEFAULT '',
+    industry VARCHAR(120) DEFAULT '',
+    market VARCHAR(40) DEFAULT '',
+    country VARCHAR(60) DEFAULT '',
+    expected_status VARCHAR(20) DEFAULT 'doubtful',
+    description_ar TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
