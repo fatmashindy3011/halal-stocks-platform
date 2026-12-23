@@ -19,11 +19,11 @@ conn = mysql.connector.connect(**config)
 cursor = conn.cursor()
 for statement in statements:
     cursor.execute(statement)
-    print("تمام:", statement.splitlines()[0][:65])
+    print("OK:", statement.splitlines()[0][:65])
 conn.commit()
 conn.close()
 
 db = Database(backend="mysql")
 db.seed_companies(SEED_COMPANIES)
 stats = db.get_company_stats()
-print(f"الداتا بيز والجداول جاهزين — تم إدراج {stats['total']} شركة في جدول Companies")
+print(f"Database and tables are ready — seeded {stats['total']} companies into Companies table.")
