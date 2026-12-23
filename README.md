@@ -2,6 +2,24 @@
 
 A modern Flask web application and REST API for **real-time Shariah compliance screening** and **spot-only simulated trading** across global equities, regional markets, and cryptocurrencies.
 
+![Home Page — Halal Stocks Platform](screenshots/1_home_hero.jpg)
+
+---
+
+## Screenshots
+
+### 1. Live Shariah Compliance Screening (4 Criteria Breakdown)
+![Live Shariah Compliance Screening](screenshots/2_shariah_screening.png)
+
+### 2. 5-Day Price Chart & Spot Trading Ticket
+![Price Chart and Spot Trading](screenshots/3_price_chart_trading.png)
+
+### 3. Simulated Spot Investment Portfolio
+![Investment Portfolio](screenshots/4_portfolio.jpg)
+
+### 4. Pre-Seeded 64-Asset Companies Directory
+![Companies Directory](screenshots/5_companies_directory.png)
+
 ---
 
 ## Features
@@ -76,6 +94,7 @@ A modern Flask web application and REST API for **real-time Shariah compliance s
 ├── setup_db.py         # One-time MySQL initialization and seeding script
 ├── templates/          # Jinja2 HTML templates
 ├── static/             # CSS stylesheets and frontend JavaScript
+├── screenshots/        # Application UI screenshots
 ├── tests/              # Unit, service, and API test suites
 ├── .env.example        # Environment variable template
 └── requirements.txt    # Python dependencies
